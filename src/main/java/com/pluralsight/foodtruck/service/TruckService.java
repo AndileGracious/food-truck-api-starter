@@ -22,8 +22,12 @@ public class TruckService {
         this.menuItemRepository = menuItemRepository;
     }
 
-    public List<Truck> getAll() {
-        return truckRepository.findAll();
+    public List<Truck> getAll(String city, String foodType) {
+
+        return truckRepository.findAll().stream()
+                .filter(truck -> city == null || truck.getCity().equalsIgnoreCase(city))
+                .filter(truck -> foodType == null || truck.getFoodType().equalsIgnoreCase(foodType))
+                .collect(Collectors.toList());
     }
 
     public Truck getById(int id) {
