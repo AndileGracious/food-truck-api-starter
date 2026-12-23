@@ -1,10 +1,22 @@
 package com.pluralsight.foodtruck.models;
 
+import jakarta.persistence.*;
+
+@Entity
+@Table(name = "reviews")
 public class Review {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "review_id")
     private int reviewId;
+    @Column(name = "truck_id")
     private int truckId;
+    @Column(name = "user_id")
     private int userId;
+    @Column(name = "rating")
     private int rating;
+    @Column(name = "comment")
     private String comment;
 
     public int getReviewId() {
