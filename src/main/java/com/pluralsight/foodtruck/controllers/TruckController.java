@@ -59,9 +59,21 @@ public class TruckController {
 
     // POST /trucks
     @PostMapping
-    public ResponseEntity<Truck> create(@RequestBody Truck truck) {
+    public ResponseEntity<?> create(@RequestBody Truck truck){
+        String blank = blankField(truck);
+        if (blank != null){
+            return ResponseEntity.badRequest().body(blank + " is required");
+        }
+        boolean duplicate = truckService.getAll(null, null).stream()
+                .anyMatch(t-> t.getName().equalsIgnoreCase(truck.getName())
+                && t.getCity().equalsIgnoreCase(truck.getCity()));
+        if (duplicate){
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(truck.getName() + " already exists in" + truck.getCity());
+        }
         Truck saved = truckService.create(truck);
         return ResponseEntity.ok(saved);
+
     }
 
     // PUT /trucks/2
@@ -82,5 +94,11 @@ public class TruckController {
         }
         truckService.delete(id);
         return ResponseEntity.noContent().build();
+    }
+    private String blankField(Truck truck){
+        if (truck.getName() == null || truck.getName().isBlank()) return "name";
+        if (truck.getCity() == null || truck.getCity().isBlank()) return "city";
+        if (truck.getFoodType() == null || truck.getFoodType().isBlank()) return "foodType";
+        return null;
     }
 }
